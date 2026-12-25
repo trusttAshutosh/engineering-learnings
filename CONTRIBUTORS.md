@@ -23,6 +23,7 @@ The wording was written for this repo, so any mistake in a page is not theirs. T
 | Ritika Bhadani | [33](lessons/33-after-commit.md), [34](lessons/34-files-made-by-people.md) |
 | Rohit Devi | [28](lessons/28-short-transactions.md) |
 | Rohit Raman | [32](lessons/32-bulk-work.md), [36](lessons/36-scripts-on-a-clean-database.md), [37](lessons/37-one-rule-one-place.md) |
+| Sooraj KR | [38](lessons/38-matching-payments.md) |
 | Sristi G C | [31](lessons/31-old-copies.md) |
 | Suchorita Podder | [25](lessons/25-reading-many-rows.md) |
 | Vivek Ravichandran | [23](lessons/23-hidden-shared-state.md) |

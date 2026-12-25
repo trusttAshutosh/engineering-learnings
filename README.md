@@ -20,7 +20,7 @@ Every lesson says what goes wrong, what works, where the fix stops working, how 
 
 | What you see | Look at |
 |---|---|
-| Something was paid, sent or created twice | [1](lessons/01-check-then-act.md), [4](lessons/04-idempotency.md), [21](lessons/21-unknown-outcome.md), [22](lessons/22-releasing-locks.md) |
+| Something was paid, sent or created twice | [1](lessons/01-check-then-act.md), [4](lessons/04-idempotency.md), [21](lessons/21-unknown-outcome.md), [22](lessons/22-releasing-locks.md), [38](lessons/38-matching-payments.md) |
 | "Lock wait timeout" | [2](lessons/02-self-inflicted-lock-wait.md), [28](lessons/28-short-transactions.md), [26](lessons/26-hot-rows.md) |
 | A saved value is empty or old again | [31](lessons/31-old-copies.md), [24](lessons/24-cache-is-not-truth.md) |
 | One user sees another user's data | [23](lessons/23-hidden-shared-state.md), [8](lessons/08-object-level-authorization.md), [19](lessons/19-cache-and-context.md) |
@@ -56,6 +56,7 @@ Pages marked with a lab have a small program that shows the bug and then the fix
 | 33 | [What to do now, later, and only after the commit](lessons/33-after-commit.md) |  |
 | 17 | [Working with systems you do not control](lessons/17-integrating-with-partners.md) |  |
 | 29 | [Names and ids between systems](lessons/29-names-and-ids.md) |  |
+| 38 | [One deposit, one order](lessons/38-matching-payments.md) | [OneDeposit](labs/OneDeposit.java) |
 | | **Jobs and large amounts of data** | |
 | 6 | [Batch jobs: pace the work, do not reject it](lessons/06-pace-dont-reject.md) | [PacedBatch](labs/PacedBatch.java) |
 | 7 | [Background work that must eventually finish](lessons/07-work-that-must-finish.md) |  |

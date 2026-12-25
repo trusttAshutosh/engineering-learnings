@@ -57,3 +57,4 @@ Ask these of any change, including code you did not type yourself. If you cannot
 - [ ] Is anything sent to others before the commit? ([33](lessons/33-after-commit.md))
 - [ ] Is the header row of an uploaded file checked before the data? ([34](lessons/34-files-made-by-people.md))
 - [ ] Do the scripts run from zero on an empty database? ([36](lessons/36-scripts-on-a-clean-database.md))
+- [ ] When outside records are matched to ours, is each one claimed once, and freed if we fail? ([38](lessons/38-matching-payments.md))
