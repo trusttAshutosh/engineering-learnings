@@ -1,0 +1,49 @@
+# 18. Code gets lost in merges
+
+**Learned from:** Ashutosh Kumar.
+
+## What goes wrong
+
+A merge between long-lived branches reports no conflict and still breaks things:
+
+- One branch deletes a method and the other adds a new caller. **Git sees no conflict**; the build fails.
+- Resolving a conflict with "take theirs" on a whole file removes a feature that existed only on your side.
+- Both sides added the same method in different places. Now there are two.
+- Worst: everything compiles and a fix has quietly disappeared. The bug returns weeks later.
+
+Git merges *lines*. It does not know what the code means.
+
+## What works
+
+- After each merge **compile and run the tests** before pushing.
+- Compare with both parents and read what vanished:
+
+```bash
+git show --cc <merge>                      # lines that differ from both parents
+git diff <merge>^1 <merge> -- path/File    # what our side lost or gained
+git log -S"methodName" --oneline --all     # which commit removed it
+```
+
+- Every fix has a test. A lost fix then fails the build.
+- Keep branches short and merge often. The pain grows with the distance.
+- Copying commits with `cherry-pick` gives one change several hashes. Branches then disagree about what they contain. Track by ticket or subject, or use `git cherry` / `git log --cherry-pick`.
+
+## Small, reversible releases
+
+- Separate deploy from release: ship new behaviour behind a switch that is **off**, then turn it on.
+- Prefer reverting to repairing in a hurry. Know that merging a branch again after its merge was reverted does **not** bring the changes back; you must revert the revert.
+- Do not mix a refactor with a fix. If the fix has to be undone, the refactor goes too.
+
+## Spot it in review
+
+- A merge commit with edits nobody mentioned.
+- "Resolved conflicts" with no test run.
+- A pull request for one ticket that touches unrelated features.
+
+## Recall
+
+**Q:** How can a merge without conflicts break the build?
+**A:** The two sides changed different lines that depend on each other, such as a deleted method and a new call to it.
+
+**Q:** Which command finds the commit that removed a method?
+**A:** git log -S"methodName", which lists commits that changed how often the text occurs.

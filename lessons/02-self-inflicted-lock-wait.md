@@ -1,0 +1,48 @@
+# 2. Blocking on your own lock
+
+**Learned from:** Ashutosh Kumar.
+
+## What goes wrong
+
+A call hangs for exactly 50 seconds and then fails with "lock wait timeout exceeded". No other user is active.
+
+```text
+Transaction A:  UPDATE log SET status='PENDING' WHERE order_id=7   -- matches 0 rows
+Transaction B:  INSERT INTO log (order_id, ...) VALUES (7, ...)    -- waits for A
+```
+
+Both transactions belong to the **same request**. The insert helper was marked `REQUIRES_NEW`, so it opened a second connection. A cannot finish until B returns, and B cannot run until A finishes. The database sees one waiting transaction, not a cycle, so its deadlock detector does not help. Only the timeout ends it.
+
+The surprise is that an `UPDATE` matching **no rows** still locks something. In MySQL InnoDB at `REPEATABLE READ`, it locks the gap where the row would be, so that no other transaction can insert there.
+
+## What works
+
+Do the update and the insert in the same transaction. Use `REQUIRES_NEW` only for data the outer transaction has not touched.
+
+## How to diagnose it
+
+- Failure after a suspiciously round time (50 s is the InnoDB default) means a lock wait, not slow work.
+- While it hangs, run `SHOW ENGINE INNODB STATUS` or query `performance_schema.data_lock_waits` to see who blocks whom.
+- If blocker and waiter come from the same application thread, look for a nested new transaction.
+
+## Limits and neighbours
+
+- The caller may time out first (say 30 s) and report a network error, which hides the real cause. Compare timeouts along the whole chain.
+- `REQUIRES_NEW` also holds two connections per request. Under load, a pool can be used up by outer transactions all waiting for an inner connection.
+- Two transactions can both hold the same gap lock. If both then insert, that is a real deadlock and one is rolled back.
+
+## Spot it in review
+
+- `REQUIRES_NEW` called from inside a transaction that already wrote to the same table.
+- "Update, and if nothing changed, insert" split over two transactions.
+
+## Recall
+
+**Q:** Why did the database not detect a deadlock?
+**A:** Transaction A was waiting in application code, not on a database lock. The database saw only B waiting for A, which is not a cycle.
+
+**Q:** What can an UPDATE that matches no rows lock?
+**A:** In InnoDB at REPEATABLE READ, the index gap where the row would be, which blocks inserts into that gap.
+
+**Q:** Name two costs of REQUIRES_NEW.
+**A:** It uses a second connection while the first is held, and it can block on locks held by its own caller.
