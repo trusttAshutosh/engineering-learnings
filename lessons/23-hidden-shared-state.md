@@ -1,10 +1,14 @@
-# 23. Hidden shared state
+# 23. One object, many users
 
-**Learned from:** Deepankar Sarkar (moving request data out of shared objects); Abhishek Puranik (restoring a shared context after a call); Anuradha Dhanakodi (a date formatter that threads can share); Vivek Ravichandran (calculating an expiry time on each call).
+**Problem.** One shared object keeps "the current user" in a field. Two requests arrive together, and one gets the other's data.
 
-**Builds on:** [lesson 19](19-cache-and-context.md)
+**Fix.** Pass user data as parameters. Keep only settings in shared objects.
 
-## What goes wrong
+> **Remember:** If everybody shares it, nothing personal belongs in it.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>The problem in detail</summary>
 
 Once in ten thousand requests, a user sees another user's reference number. Nobody can reproduce it.
 
@@ -19,7 +23,9 @@ A service object exists **once** and serves all requests. Someone stored request
 
 Two requests at the same moment, and one is sent with the other's header.
 
-## Where it hides
+</details>
+
+<details><summary>Where it hides</summary>
 
 - Fields in singleton services: headers, URLs, "current" anything, lists that are filled in steps.
 - **Formatters that are not thread-safe**, such as a `static SimpleDateFormat` or `DecimalFormat`. They return wrong dates without an error. Use `DateTimeFormatter`.
@@ -29,27 +35,37 @@ Two requests at the same moment, and one is sent with the other's header.
 - A `HashMap` used as a cache by many threads.
 - **A shared request context.** A helper sets `mode = "BY_CODE"` for its own call and does not put the old value back. The next step reads it and does something else. Here even one thread is enough. Save, set, call, **restore in `finally`**.
 
-## What works
+</details>
+
+<details><summary>The fix in detail</summary>
 
 Pass request data as **parameters**. Objects used by all should hold only settings and other such objects, in `final` fields.
 
 To publish a new version of a shared map, build it completely and then swap one `volatile` reference.
 
-## Why it appears "suddenly"
+</details>
+
+<details><summary>Why it appears "suddenly"</summary>
 
 The bug may be years old. A limit of 200 threads kept overlaps rare. More traffic, or virtual threads, removes that protection. Look for shared state **before** you raise concurrency.
 
-## How to test it
+</details>
+
+<details><summary>How to test it</summary>
 
 Start several calls, hold them all at a barrier in the middle, let them go together, and check that each one sees only its own values.
 
-## Spot it in review
+</details>
+
+<details><summary>How to spot it in a code review</summary>
 
 - A field in a singleton that is not `final`.
 - `static` with a formatter, list, map or builder.
 - A setter called on a shared service just before its method.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** Why is "now plus 30 minutes" in a field of a shared object a bug that quick tests miss?
 **A:** It is calculated once at start-up, so it is right for the first 30 minutes and wrong for ever after.
@@ -62,3 +78,9 @@ Start several calls, hold them all at a barrier in the middle, let them go toget
 
 **Q:** A helper must change a value in a shared context for one call. What is the safe form?
 **A:** Save the old value, set, call, and restore it in finally.
+
+</details>
+
+**Related:** [lesson 19](19-cache-and-context.md)
+
+**Learned from:** Deepankar Sarkar (moving request data out of shared objects); Abhishek Puranik (restoring a shared context after a call); Anuradha Dhanakodi (a date formatter that threads can share); Vivek Ravichandran (calculating an expiry time on each call).

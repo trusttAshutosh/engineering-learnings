@@ -6,17 +6,17 @@ Each study takes a problem from the [lessons](../README.md) and shows how a well
 
 | | Study | People to follow | After lesson |
 |---|---|---|---|
-| A | [ShedLock: a lock in two SQL statements](a-shedlock.md) | Lukas Krecan | 1, 5 |
-| B | [HikariCP: why a small pool is faster](b-hikaricp.md) | Brett Wooldridge | 2, 5 |
-| C | [Resilience4j: a limiter without locks](c-resilience4j.md) | Bohdan Storozhuk, Robert Winkler | 6 |
-| D | [AWS SDK: retries that do not make it worse](d-aws-sdk-retries.md) | Manuel Sugawara | 5 |
-| E | [Spring: after commit, and a full outbox](e-spring-transactions.md) | Juergen Hoeller, Oliver Drotbohm | 7 |
-| F | [Spring: caching a request body](f-spring-body-caching.md) | Juergen Hoeller, Brian Clozel | 14 |
-| G | [Tink: an API that is hard to misuse](g-tink.md) | Jürg Wullschleger, tholenst | 10 |
-| H | [Micrometer: context between threads](h-context-propagation.md) | Rossen Stoyanchev | 19 |
-| J | [Kafka: recognising a repeat](j-kafka.md) | Jason Gustafson | 4, D7 |
-| K | [Temporal: architecture of a workflow engine](k-temporal.md) | stephanos, alexshtin, bergundy | 7, D2 |
-| I | [How strong contributors work](i-how-they-work.md) | Norman Maurer, Ben Manes and others | any |
+| A | [ShedLock: a lock in one table row](a-shedlock.md) | Lukas Krecan | 1, 5 |
+| B | [HikariCP: small pools are faster](b-hikaricp.md) | Brett Wooldridge | 2, 5 |
+| C | [Resilience4j: counting without locks](c-resilience4j.md) | Bohdan Storozhuk, Robert Winkler | 6 |
+| D | [AWS SDK: retries with a limit](d-aws-sdk-retries.md) | Manuel Sugawara | 5 |
+| E | [Spring: after the commit](e-spring-transactions.md) | Juergen Hoeller, Oliver Drotbohm | 7 |
+| F | [Spring: copying a request body](f-spring-body-caching.md) | Juergen Hoeller, Brian Clozel | 14 |
+| G | [Tink: hard to use wrongly](g-tink.md) | Jürg Wullschleger, tholenst | 10 |
+| H | [Micrometer: put the old value back](h-context-propagation.md) | Rossen Stoyanchev | 19 |
+| J | [Kafka: spotting a repeat](j-kafka.md) | Jason Gustafson | 4, D7 |
+| K | [Temporal: code that survives a crash](k-temporal.md) | stephanos, alexshtin, bergundy | 7, D2 |
+| I | [Explain your change](i-how-they-work.md) | Norman Maurer, Ben Manes and others | any |
 
 Start with **A**, **D** and **I**: they are short and useful at once.
 

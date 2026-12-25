@@ -1,14 +1,20 @@
 # 21. A timeout is not a failure
 
-**Learned from:** Deepankar Sarkar (separating "not sent" from "unknown", and never resending writes); Akshay Kulkarni (asking for the status after a timeout).
+**Problem.** You ask a bank to send money. No answer comes, so you write "failed" and try again. The bank had already sent it.
 
-**Builds on:** [lesson 4](04-idempotency.md), [lesson 5](05-timeouts-retries-locks.md)
+**Fix.** Write "unknown". Ask the bank what happened before you do anything else.
 
-## What goes wrong
+> **Remember:** No answer means "I don't know", not "no".
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>The problem in detail</summary>
 
 You ask a partner to send 5,000. After 30 seconds: read timeout. The code marks the payment `FAILED` and the customer tries again. The partner had completed the first one. The money is sent twice.
 
-## What works
+</details>
+
+<details><summary>The fix in detail</summary>
 
 Sort every error by one question: **could the request have arrived?**
 
@@ -27,21 +33,29 @@ For an unknown outcome:
 
 Treat reads and writes differently. A read may be cut short and repeated. **A write should not be cut short to save time**, because every early timeout creates another unknown.
 
-## Check your library
+</details>
+
+<details><summary>Check your library</summary>
 
 HTTP clients may retry on their own. One popular client's default sends *any* method again after a 429 or 503, and `PUT` and `DELETE` after some connection errors. If you did not choose the retry rule, look it up and set it yourself: for example only `GET`, once.
 
-## Limits
+</details>
+
+<details><summary>When this is not enough</summary>
 
 This needs a partner with a status enquiry or an idempotency key. If they have neither, reconcile with their daily report.
 
-## Spot it in review
+</details>
+
+<details><summary>How to spot it in a code review</summary>
 
 - `catch (Exception e) { status = FAILED; }` around a call that changes something.
 - One exception type for "could not connect" and "no answer".
 - A retry around a payment, a message or an order.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** Which two timeouts must never be handled alike, and why?
 **A:** A connect timeout means nothing was sent, so a retry is safe. A read timeout means the work may have been done.
@@ -51,3 +65,9 @@ This needs a partner with a status enquiry or an idempotency key. If they have n
 
 **Q:** Why not simply shorten the timeout of slow writes?
 **A:** Each write you cut off turns into an unknown outcome that someone has to resolve.
+
+</details>
+
+**Related:** [lesson 4](04-idempotency.md), [lesson 5](05-timeouts-retries-locks.md)
+
+**Learned from:** Deepankar Sarkar (separating "not sent" from "unknown", and never resending writes); Akshay Kulkarni (asking for the status after a timeout).

@@ -1,8 +1,14 @@
-# 8. "Logged in" is not "allowed to see this one"
+# 8. Login is not permission
 
-**Learned from:** Ashutosh Kumar.
+**Problem.** You change the id in the web address and see another customer's invoice.
 
-## What goes wrong
+**Fix.** The server checks on every request that this object belongs to this user.
+
+> **Remember:** Ask two questions: who are you, and is this yours?
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>The problem in detail</summary>
 
 Three common versions of one mistake, known as IDOR or broken object-level authorization:
 
@@ -12,7 +18,9 @@ Three common versions of one mistake, known as IDOR or broken object-level autho
 
 In each case the caller is logged in, and nobody asks whether the object is theirs.
 
-## What works
+</details>
+
+<details><summary>The fix in detail</summary>
 
 - Work out **who the caller is on the server**, from the session. Never read owner, company or role from the body.
 - Turn that into a scope (one company, or all for staff) and add it to the query.
@@ -22,20 +30,26 @@ In each case the caller is logged in, and nobody asks whether the object is thei
 - Hiding a menu item is not security. The API must refuse too.
 - Do not reuse a configuration list as a permission. "Companies we import data for" does not answer "may this user see company 5?"
 
-## Limits
+</details>
+
+<details><summary>When this is not enough</summary>
 
 - Check that the identity header cannot be set by the client. The gateway must overwrite it.
 - Old rows without an owner need a decision. Matching nobody is the safe default.
 - Scope rules spread easily to things they were not meant for. Tie a rule to the product it was requested for, and test that its neighbours did not change.
 
-## Spot it in review
+</details>
+
+<details><summary>How to spot it in a code review</summary>
 
 - `:param IS NULL OR column = :param` on an ownership column.
 - `findById(id)` followed directly by a return.
 - An owner or role field in a request body.
 - Tests that use one user only. Add a second user who must be refused.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** Why is an optional ownership filter dangerous?
 **A:** Leaving it out turns the restriction off, so the least informative request returns the most data.
@@ -45,3 +59,7 @@ In each case the caller is logged in, and nobody asks whether the object is thei
 
 **Q:** What is the minimum test for object-level access?
 **A:** User B requests user A's object by id and is refused, in both the list and the detail endpoint.
+
+</details>
+
+**Learned from:** Ashutosh Kumar.

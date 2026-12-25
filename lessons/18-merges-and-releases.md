@@ -1,8 +1,14 @@
-# 18. Code gets lost in merges
+# 18. A merge can lose code
 
-**Learned from:** Ashutosh Kumar.
+**Problem.** Two branches merge without a conflict. A week later an old bug is back, because the fix is gone.
 
-## What goes wrong
+**Fix.** After each merge, build and run the tests. Give every fix its own test.
+
+> **Remember:** Git compares lines. It does not understand code.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>The problem in detail</summary>
 
 A merge between long-lived branches reports no conflict and still breaks things:
 
@@ -13,7 +19,9 @@ A merge between long-lived branches reports no conflict and still breaks things:
 
 Git merges *lines*. It does not know what the code means.
 
-## What works
+</details>
+
+<details><summary>The fix in detail</summary>
 
 - After each merge **compile and run the tests** before pushing.
 - Compare with both parents and read what vanished:
@@ -28,22 +36,32 @@ git log -S"methodName" --oneline --all     # which commit removed it
 - Keep branches short and merge often. The pain grows with the distance.
 - Copying commits with `cherry-pick` gives one change several hashes. Branches then disagree about what they contain. Track by ticket or subject, or use `git cherry` / `git log --cherry-pick`.
 
-## Small, reversible releases
+</details>
+
+<details><summary>Small, reversible releases</summary>
 
 - Separate deploy from release: ship new behaviour behind a switch that is **off**, then turn it on.
 - Prefer reverting to repairing in a hurry. Know that merging a branch again after its merge was reverted does **not** bring the changes back; you must revert the revert.
 - Do not mix a refactor with a fix. If the fix has to be undone, the refactor goes too.
 
-## Spot it in review
+</details>
+
+<details><summary>How to spot it in a code review</summary>
 
 - A merge commit with edits nobody mentioned.
 - "Resolved conflicts" with no test run.
 - A pull request for one ticket that touches unrelated features.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** How can a merge without conflicts break the build?
 **A:** The two sides changed different lines that depend on each other, such as a deleted method and a new call to it.
 
 **Q:** Which command finds the commit that removed a method?
 **A:** git log -S"methodName", which lists commits that changed how often the text occurs.
+
+</details>
+
+**Learned from:** Ashutosh Kumar.

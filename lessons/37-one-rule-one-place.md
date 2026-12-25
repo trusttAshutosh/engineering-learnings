@@ -1,12 +1,20 @@
 # 37. One rule, one place
 
-**Learned from:** Chandu T (moving repeated paging and query code into shared helpers); Rohit Raman (one small class that decides whether a new attempt is allowed).
+**Problem.** Twelve screens contain the same 20 lines. You fix a bug in one. Eleven still have it.
 
-## What goes wrong
+**Fix.** Move the rule into one function with a clear name.
+
+> **Remember:** If all copies must change together, keep only one.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>The problem in detail</summary>
 
 Twelve list screens each contain the same 20 lines that read the page size and use 10 if it is missing. Someone fixes a bug in one of them. Eleven still have it. A year later nobody knows which of the twelve versions is meant to be right.
 
-## What works
+</details>
+
+<details><summary>The fix in detail</summary>
 
 **Move the rule into one function with a name.** Not to save lines, but so that there is *one* place to read, test and change.
 
@@ -32,20 +40,26 @@ final class NewAttemptPolicy {
 
 A check like this can still be passed by two requests at once. The database must have the last word ([lesson 1](01-check-then-act.md)).
 
-## When not to share
+</details>
+
+<details><summary>When not to share</summary>
 
 Two pieces of code that look alike today may change for different reasons tomorrow. A helper with four boolean parameters is a sign that they were not the same thing.
 
 Ask: **if this rule changes, must it change everywhere?** If yes, share it. If no, leave the copy.
 
-## Doing it safely
+</details>
+
+<details><summary>Doing it safely</summary>
 
 1. Compare the copies line by line. The small differences are bugs, or they are intended. Find out which.
 2. Write tests for today's behaviour.
 3. Move one caller at a time.
 4. Do not change behaviour in the same commit.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** What is the real reason to remove duplicated code?
 **A:** The rule then has one place to read, test and fix. Saving lines is a side effect.
@@ -55,3 +69,7 @@ Ask: **if this rule changes, must it change everywhere?** If yes, share it. If n
 
 **Q:** What do you gain from a decision class without database access?
 **A:** Quick, complete tests, and the same answer wherever the question is asked.
+
+</details>
+
+**Learned from:** Chandu T (moving repeated paging and query code into shared helpers); Rohit Raman (one small class that decides whether a new attempt is allowed).

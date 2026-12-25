@@ -1,8 +1,14 @@
-# 17. Working with systems you do not control
+# 17. Partners will surprise you
 
-**Learned from:** Ashutosh Kumar.
+**Problem.** A partner promises one format, tests with another and sends a third.
 
-## What goes wrong
+**Fix.** Put one translator class at the edge. Only that class knows their format.
+
+> **Remember:** If you do not understand a reply, never treat it as success.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>The problem in detail</summary>
 
 - The specification says `customer_name`, the test system sends `customerName`, production sends an empty string.
 - "Nothing found" arrives as an **error** with a text message.
@@ -10,7 +16,9 @@
 - When their gateway fails, your code shows their raw JSON or internal URL to the customer.
 - Even whitespace matters: one endpoint rejects a document, a later official sample needs the opposite format.
 
-## What works
+</details>
+
+<details><summary>The fix in detail</summary>
 
 **Keep them at the edge.** One adapter translates their format into your own types. No other class knows their field names or codes. When they change, one file changes.
 
@@ -32,16 +40,24 @@
 
 **Write down** which sample or mail a format came from. When two sources disagree, the date matters.
 
-## Spot it in review
+</details>
+
+<details><summary>How to spot it in a code review</summary>
 
 - Partner field names or codes outside the adapter.
 - `response.getStatus() == 200` as the only check for success.
 - An exception message built from a response body.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** What should an unknown response code do?
 **A:** Count as a failure and be logged. Assuming success creates records for things that never happened.
 
 **Q:** What is the benefit of one adapter per partner?
 **A:** Their names and quirks stay in one place, so a change on their side is one change on yours.
+
+</details>
+
+**Learned from:** Ashutosh Kumar.

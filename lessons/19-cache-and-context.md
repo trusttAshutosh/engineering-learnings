@@ -1,8 +1,14 @@
-# 19. Things that do not travel: cached objects and thread context
+# 19. A new thread forgets the user
 
-**Learned from:** Ashutosh Kumar.
+**Problem.** You start work on another thread. The log lines lose the user's id, or show the previous user's.
 
-## Part A: objects in a cache
+**Fix.** Copy the id to the new thread, and remove it when the work ends.
+
+> **Remember:** Give the user's id to every new thread yourself.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>Part A: objects in a cache</summary>
 
 An entity is stored in Redis as JSON. Someone adds a convenience getter:
 
@@ -20,7 +26,9 @@ What works:
 - Put the tenant in the key. A key without it shows one customer's data to another.
 - Do not cache failures or half-finished states by accident.
 
-## Part B: context tied to a thread
+</details>
+
+<details><summary>Part B: context tied to a thread</summary>
 
 Logging context (request id, tenant, user) usually lives in a `ThreadLocal`. It disappears when:
 
@@ -37,10 +45,16 @@ What works:
 - Put the request id into outgoing headers and messages, so one search shows the whole journey.
 - Failures in logging must not affect the response.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** Why did the first request succeed and the following ones fail?
 **A:** The first read the database and only wrote the cache. The rest read the cache, where deserialising failed.
 
 **Q:** Why clear a ThreadLocal in finally?
 **A:** Pool threads are reused. Without clearing, the next task inherits the previous user's context.
+
+</details>
+
+**Learned from:** Ashutosh Kumar.

@@ -1,8 +1,14 @@
-# D11. Making and recording decisions
+# D11. Making decisions
 
-**Learned from:** Ashutosh Kumar (asking the owner of a decision, with a cache).
+**Problem.** A year later, someone "simplifies" your design and brings the old problem back.
 
-## Think in five questions
+**Fix.** Write one page: what you chose, what you refused, and what it costs.
+
+> **Remember:** Write down why, or someone will undo it.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>Think in five questions</summary>
 
 Ask them of any design, including one that was generated for you:
 
@@ -14,15 +20,21 @@ Ask them of any design, including one that was generated for you:
 
 If you cannot answer 3, you have drawn the happy path and not yet a design.
 
-## Do the arithmetic
+</details>
+
+<details><summary>Do the arithmetic</summary>
 
 Rough numbers decide many debates. 50,000 records at 5 calls per second is **2.8 hours**. If the job must run every two hours, no code style will save it. You need fewer calls or a higher limit.
 
-## Where should the answer come from?
+</details>
+
+<details><summary>Where should the answer come from?</summary>
 
 A common design question is reading a status that another system owns. A good order is: **final result stored here**, then **recent cache**, then **ask the owner**. Record which source answered, or you will not be able to explain a wrong value. A page that only shows progress may use older data than a step that acts on it.
 
-## Write it down (one page)
+</details>
+
+<details><summary>Write it down (one page)</summary>
 
 ```text
 Title:      Close the order first, upload the document afterwards
@@ -37,13 +49,17 @@ Revisit if: The partner offers a queue.
 
 Write down what you deliberately left out, too: "no rule yet for which status may follow which, because nobody owns that list". It is honest, and the next person knows where to continue.
 
-## In a design discussion
+</details>
+
+<details><summary>In a design discussion</summary>
 
 - State the trade-off, not just the choice: "I chose X. It costs us Y, which is fine because Z."
 - Begin simple, then say what would make you change it.
 - "I don't know; I would measure it like this" is a strong answer.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** Which two parts of a decision record are most useful later?
 **A:** The rejected options with reasons, and the costs you accepted.
@@ -53,3 +69,7 @@ Write down what you deliberately left out, too: "no rule yet for which status ma
 
 **Q:** Which question shows that a design covers only the happy path?
 **A:** For each step: what if it fails, runs twice, or is slow?
+
+</details>
+
+**Learned from:** Ashutosh Kumar (asking the owner of a decision, with a cache).

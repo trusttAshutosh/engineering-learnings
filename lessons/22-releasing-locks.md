@@ -1,14 +1,20 @@
-# 22. Letting go of a lock safely
+# 22. Remove only your own lock
 
-**Learned from:** Deepankar Sarkar (releasing by token, taking over dead runs, bounded lock waits); Nitesh Kumar (refusing a payment when the lock cannot be taken).
+**Problem.** Job A is slow and its lock expires. Job B takes the lock. Then A finishes and deletes B's lock.
 
-**Lab:** `java labs/SafeRelease.java` · **Builds on:** [lesson 1](01-check-then-act.md), [study A](../open-source/a-shedlock.md)
+**Fix.** Put your own random value in the lock. Delete it only if that value is still there.
 
-## What goes wrong
+> **Remember:** Before you delete a lock, check that it is still yours.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>The problem in detail</summary>
 
 Job A takes a lock for 60 seconds and works for 70. At second 60 the lock expires and job B takes it. At second 70 job A finishes and deletes "the lock": **B's lock**. Now C starts beside B.
 
-## What works
+</details>
+
+<details><summary>The fix in detail</summary>
 
 **Put your own random token in the lock**, and delete it only if the token is still there, in **one atomic step**:
 
@@ -34,17 +40,23 @@ Zero rows means someone else took over. Log it and stop.
 
 **Decide what happens if the lock service is down.** For payments, refuse (*fail closed*). For a rate limiter, let it through (*fail open*). Write the choice down.
 
-## Limits
+</details>
+
+<details><summary>When this is not enough</summary>
 
 A token protects the lock, not the work. Job A was still running without a lock for ten seconds. For that you need a lock longer than the work, renewal, or fencing ([study J](../open-source/j-kafka.md)).
 
-## Spot it in review
+</details>
+
+<details><summary>How to spot it in a code review</summary>
 
 - `finally { cache.remove(lockKey); }` without a token.
 - The lock's value is a constant such as `"IN_PROGRESS"`.
 - `save(entity)` to finish a run, with no condition on the run id.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** Why must a lock hold a random token?
 **A:** So that a holder whose lock has expired cannot delete the lock of the next holder.
@@ -54,3 +66,9 @@ A token protects the lock, not the work. Job A was still running without a lock 
 
 **Q:** Lock service down: which should refuse, payment or rate limiter?
 **A:** The payment refuses, since a duplicate costs money. The rate limiter lets requests through.
+
+</details>
+
+**Run it:** `java labs/SafeRelease.java` · **Related:** [lesson 1](01-check-then-act.md), [study A](../open-source/a-shedlock.md)
+
+**Learned from:** Deepankar Sarkar (releasing by token, taking over dead runs, bounded lock waits); Nitesh Kumar (refusing a payment when the lock cannot be taken).

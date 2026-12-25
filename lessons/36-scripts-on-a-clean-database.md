@@ -1,10 +1,14 @@
-# 36. Database scripts on a clean database
+# 36. Test on an empty database
 
-**Learned from:** Rohit Raman (scripts that also work on an empty database); Lakshmi Prasanna (removing indexes that another index already covers).
+**Problem.** A script works on your machine, because you once added a row by hand. Elsewhere the service does not start.
 
-**Builds on:** [lesson 16](16-schema-migrations.md)
+**Fix.** Run all scripts from zero on an empty database, in every build.
 
-## It worked on my database
+> **Remember:** Your own database may hide the bug.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>It worked on my database</summary>
 
 A script adds a permission below a menu entry:
 
@@ -31,7 +35,9 @@ This can run twice without harm. But a missing parent now inserts **nothing and 
 - **Run all scripts from zero on an empty database** in the build. This one test finds nearly every problem of this kind.
 - Do not edit a script that has run in production. Its checksum no longer matches, and the tool will stop. Write a new one.
 
-## Indexes you can remove
+</details>
+
+<details><summary>Indexes you can remove</summary>
 
 Every index makes each insert slower and takes memory. An index on `(a)` is usually unnecessary when there is one on `(a, b)`: an index is sorted by its first column, so the longer one can answer the same questions. This is the **leftmost prefix** rule. It does not work for `b` alone.
 
@@ -44,7 +50,9 @@ Before you drop one:
 
 And before you **add** one: a yes/no column such as `is_deleted` rarely helps on its own.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** Why can a script work for the developer and stop another environment from starting?
 **A:** It relied on a row somebody had added by hand. Elsewhere the inner select returns NULL and the insert fails.
@@ -54,3 +62,9 @@ And before you **add** one: a yes/no column such as `is_deleted` rarely helps on
 
 **Q:** There is an index on (a, b). Which single-column index is usually unnecessary, and when must it stay?
 **A:** The one on (a). It must stay if it is UNIQUE, because then it enforces a rule.
+
+</details>
+
+**Related:** [lesson 16](16-schema-migrations.md)
+
+**Learned from:** Rohit Raman (scripts that also work on an empty database); Lakshmi Prasanna (removing indexes that another index already covers).

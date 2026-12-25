@@ -1,8 +1,14 @@
-# 15. Files from users
+# 15. Do not trust an uploaded file
 
-**Learned from:** Ashutosh Kumar.
+**Problem.** Someone uploads a huge file. The server loads all of it into memory and dies.
 
-## What goes wrong
+**Fix.** Check the size while reading, then the type, then the column names. Read row by row.
+
+> **Remember:** Do the cheap checks first, and stop at the first problem.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>The problem in detail</summary>
 
 - A huge file is read into memory and the service dies.
 - The first column is "not found" although it is clearly there. Excel put an invisible **BOM** (`EF BB BF`) in front of it.
@@ -10,7 +16,9 @@
 - A file with the wrong columns is accepted, and an hour later every row fails.
 - Injected quotes, commas inside values, or an old `.xls` renamed to `.xlsx`.
 
-## What works
+</details>
+
+<details><summary>The fix in detail</summary>
 
 **Check in the cheapest order and stop early:**
 
@@ -31,14 +39,22 @@ if (total + n > maxBytes) throw new IllegalArgumentException("File too large");
 
 **Then process outside the request:** store, acknowledge, work in the background at a safe rate ([lesson 6](06-pace-dont-reject.md)), and offer the result file. If the file **replaces** existing data, check all of it before deleting anything ([lesson 30](30-replacing-data.md)).
 
-## Writing files
+</details>
+
+<details><summary>Writing files</summary>
 
 Close writers with `try-with-resources`. An unclosed buffered writer loses its last lines. A value starting with `=`, `+`, `-` or `@` can run as a formula when a colleague opens the CSV.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** Why count bytes while reading rather than trusting Content-Length?
 **A:** It can be absent or wrong. Counting enforces the limit whatever the client claims.
 
 **Q:** A CSV's first header does not match although it looks identical. First suspect?
 **A:** A byte order mark at the start of the file.
+
+</details>
+
+**Learned from:** Ashutosh Kumar.

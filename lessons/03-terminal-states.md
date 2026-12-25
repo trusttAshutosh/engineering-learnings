@@ -1,14 +1,22 @@
-# 3. Terminal states must be protected
+# 3. Finished means finished
 
-**Learned from:** Ashutosh Kumar.
+**Problem.** An order was rejected. The customer reopens the page, and the code sets it back to "pending".
 
-## What goes wrong
+**Fix.** Let one method change the status. It refuses to change a finished order.
+
+> **Remember:** A finished order stays finished.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>The problem in detail</summary>
 
 An order is `REJECTED`. A minute later the customer reopens the page, the page calls "initialise" again, and that code sets `status = PENDING` without looking. Reports now show a finished order as still open, and its reference number no longer matches the one the partner has.
 
 Nothing crashed. A correct write was undone by a harmless-looking one.
 
-## What works
+</details>
+
+<details><summary>The fix in detail</summary>
 
 Give the status field **one owner** that knows the legal transitions, and send every write through it.
 
@@ -26,20 +34,30 @@ static boolean canMove(Status from, Status to) {
 
 To make it safe under concurrency, put the rule in the write: `UPDATE ... WHERE id=? AND status NOT IN ('SUCCESS','REJECTED')`.
 
-## Related: loops
+</details>
+
+<details><summary>Related: loops</summary>
 
 Non-terminal states can loop for ever (reschedule, reassign, reschedule). Limit how often a record may pass through a loop, and do not hand work straight back to the person who just gave it up.
 
-## Spot it in review
+</details>
+
+<details><summary>How to spot it in a code review</summary>
 
 - `setStatus(...)` called from many classes.
 - "Initialise" or "create or update" code that sets a status unconditionally.
 - An endpoint that a page calls on every load and that writes something.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** Why keep status, code and description together when a write is blocked?
 **A:** They describe one outcome. Updating only some of them leaves a record that contradicts itself.
 
 **Q:** Is an in-memory transition check enough?
 **A:** Not under concurrency. Another request can finish the record between your read and your write, so the condition belongs in the UPDATE.
+
+</details>
+
+**Learned from:** Ashutosh Kumar.

@@ -1,16 +1,22 @@
-# 10. Encryption that fails closed, and tokens you cannot leak
+# 10. If encryption fails, stop
 
-**Learned from:** Ashutosh Kumar.
+**Problem.** A helper encrypts data before saving. When it fails, it returns the readable text, and that gets saved.
 
-**Lab:** `java labs/SealedField.java`
+**Fix.** When encryption fails, throw an error and save nothing.
 
-## What goes wrong
+> **Remember:** If you cannot encrypt it, do not save it.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>The problem in detail</summary>
 
 Imagine a helper that encrypts personal data before storing it. The helper has a size limit, and when anything fails it **returns the plain text**. Short values work in every test. A real document is larger, so it is stored readable, with no error anywhere.
 
 Unit tests often miss this, because the helper is usually mocked. To catch it, run the flow end to end and **look at the stored row**.
 
-## What works
+</details>
+
+<details><summary>The fix in detail</summary>
 
 **Fail closed.** If encryption fails, throw and store nothing. Never return the input.
 
@@ -29,14 +35,18 @@ Unit tests often miss this, because the helper is usually mocked. To catch it, r
 
 **Collect less.** If a list shows a name and an area, store a masked name and the area separately, so that the list never decrypts anything.
 
-## Spot it in review
+</details>
+
+<details><summary>How to spot it in a code review</summary>
 
 - `catch (Exception e) { return plainText; }`
 - `AES` or `AES/ECB` with no mode or IV.
 - A constant IV, or `Random` rather than `SecureRandom`.
 - A sensitive column with no test asserting that the stored value does not contain the input.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** What does "fail closed" mean for encryption?
 **A:** On any failure nothing is stored or returned as if it were protected. The operation fails visibly.
@@ -46,3 +56,9 @@ Unit tests often miss this, because the helper is usually mocked. To catch it, r
 
 **Q:** Why may a random token use SHA-256 when a password may not?
 **A:** 128 random bits cannot be guessed at any speed. Passwords can, so each guess has to be slow.
+
+</details>
+
+**Run it:** `java labs/SealedField.java`
+
+**Learned from:** Ashutosh Kumar.

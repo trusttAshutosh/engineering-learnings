@@ -1,14 +1,22 @@
 # 32. Many items, one honest answer
 
-**Learned from:** Rohit Raman (all-or-nothing deletes, and an outcome for each message in a bulk send); Nitesh Kumar (counting rows that could not be saved); Anuradha Dhanakodi (keeping failed items out of the final save).
+**Problem.** You delete five files. Two do not exist. The answer says "success".
 
-## What goes wrong
+**Fix.** Decide first: all or nothing, or a result for each item.
+
+> **Remember:** Done + failed + skipped must equal the total.
+
+*That is the whole idea. Open a part below only if you want more.*
+
+<details><summary>The problem in detail</summary>
 
 A request deletes five documents. Two do not exist. The answer is "success". The caller cannot find out which three were deleted.
 
 A job reports "10,000 rows, 0 failed", but 300 were read correctly and then could not be saved. Only reading errors were counted.
 
-## First decide: all or nothing, or each on its own?
+</details>
+
+<details><summary>First decide: all or nothing, or each on its own?</summary>
 
 | | All or nothing | Each on its own |
 |---|---|---|
@@ -18,7 +26,9 @@ A job reports "10,000 rows, 0 failed", but 300 were read correctly and then coul
 
 Mixing the two is the mistake. Never answer "success" for a part.
 
-## What works
+</details>
+
+<details><summary>The fix in detail</summary>
 
 - **Remove duplicates first,** in the order sent (`LinkedHashSet`). Otherwise "found 4 of 5" rejects a request that only repeated one id.
 - **Name all the bad items at once.** Nobody likes to find five mistakes in five attempts.
@@ -26,7 +36,9 @@ Mixing the two is the mistake. Never answer "success" for a part.
 - **Keep failed items** with their reason and enough data to try them again. After a successful retry, correct the counters.
 - **Limit text to its column.** An error row that fails because the reason is too long loses the very thing you wanted to know.
 
-## When the partner answers per item
+</details>
+
+<details><summary>When the partner answers per item</summary>
 
 Bulk APIs, such as push notifications, return one result for each item. Keep the causes apart:
 
@@ -35,13 +47,17 @@ Bulk APIs, such as push notifications, return one result for each item. Keep the
 
 Cleaning up after a general failure can delete all your good data in one bad minute.
 
-## Spot it in review
+</details>
+
+<details><summary>How to spot it in a code review</summary>
 
 - A loop with `catch` and `log`, and then `return success`.
 - A counter that is increased in one failure path only.
 - A clean-up that runs on *any* error.
 
-## Recall
+</details>
+
+<details><summary>Test yourself</summary>
 
 **Q:** What is the first decision for a bulk operation?
 **A:** Whether it is all or nothing, or each item on its own. The checks and the answer depend on it.
@@ -51,3 +67,7 @@ Cleaning up after a general failure can delete all your good data in one bad min
 
 **Q:** A whole batch of messages could not be sent. Why must you not remove those addresses?
 **A:** The batch failed, not the addresses. Nothing proves that any of them is dead.
+
+</details>
+
+**Learned from:** Rohit Raman (all-or-nothing deletes, and an outcome for each message in a bulk send); Nitesh Kumar (counting rows that could not be saved); Anuradha Dhanakodi (keeping failed items out of the final save).
